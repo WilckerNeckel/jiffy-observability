@@ -810,13 +810,13 @@
         {
           "datasource": { "type": "prometheus", "uid": "${ds_prometheus}" },
           "editorMode": "code",
-          "expr": "sum by (net_host_name) (rate(http_server_duration_milliseconds_count{job=\"$job\", net_host_name=~\"$host\"}[$__rate_interval]))",
-          "legendFormat": "{{net_host_name}}",
+          "expr": "sum by (instance) (rate(http_server_duration_milliseconds_count{job=\"$job\", net_host_name=~\"$host\"}[$__rate_interval]))",
+          "legendFormat": "{{instance}}",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Requisições / s por instância (host)",
+      "title": "Requisições / s por instância (blue/green)",
       "type": "timeseries"
     },
     {
@@ -1436,5 +1436,5 @@
   "timezone": "browser",
   "title": "Backend Monitoring",
   "uid": "backend-monitoring",
-  "version": 4
+  "version": 5
 }
