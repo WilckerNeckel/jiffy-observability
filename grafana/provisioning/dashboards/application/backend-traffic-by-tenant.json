@@ -565,7 +565,7 @@
           "refId": "A"
         }
       ],
-      "title": "Requests lentas (> 2s) — copie o traceId para o Tempo",
+      "title": "Requests lentas (> 2s) — expanda a linha e use Links / TraceID",
       "type": "logs"
     },
     {
@@ -644,5 +644,5 @@
   "timezone": "browser",
   "title": "Tráfego por empresa",
   "uid": "backend-traffic-by-tenant",
-  "version": 3
+  "version": 4
 }

@@ -11,6 +11,14 @@ datasources:
     secureJsonData:
       basicAuthPassword: $GRAFANA_BASIC_AUTH_PASSWORD
     isDefault: true
+    jsonData:
+      derivedFields:
+        - name: TraceID
+          matcherType: regex
+          matcherRegex: '"traceId"\s*:\s*"([0-9a-fA-F]+)"'
+          url: "$${__value.raw}"
+          urlDisplayLabel: Ver no Tempo
+          datasourceUid: tempo
 
   - name: Prometheus
     uid: prometheus
@@ -35,3 +43,27 @@ datasources:
       basicAuthPassword: $GRAFANA_BASIC_AUTH_PASSWORD
     isDefault: false
     editable: false
+    jsonData:
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: "-2m"
+        spanEndTimeShift: "2m"
+        filterByTraceID: false
+        filterBySpanID: false
+        customQuery: true
+        query: '{container_name=~".+"} |= `$${__trace.traceId}`'
+      lokiSearch:
+        datasourceUid: loki
+      nodeGraph:
+        enabled: true
+      search:
+        hide: false
+      # Valores positivos: Grafana subtrai no start e soma no end (expande a janela).
+      # Negativo no start inverte start/end e o Tempo responde 400.
+      traceQuery:
+        timeShiftEnabled: true
+        spanStartTimeShift: "12h"
+        spanEndTimeShift: "1h"
+      spanBar:
+        type: Tag
+        tag: http.route

@@ -1185,9 +1185,10 @@
       "targets": [
         {
           "datasource": { "type": "tempo", "uid": "${ds_tempo}" },
+          "filters": [],
           "limit": 25,
-          "query": "{ .service.name = \"jiffy-backend\" && duration > 2s }",
-          "queryType": "traceqlSearch",
+          "query": "{ resource.service.name = \"jiffy-backend\" && duration > 2s } with (most_recent=true)",
+          "queryType": "traceql",
           "refId": "A",
           "tableType": "traces"
         }
@@ -1203,9 +1204,10 @@
       "targets": [
         {
           "datasource": { "type": "tempo", "uid": "${ds_tempo}" },
+          "filters": [],
           "limit": 25,
-          "query": "{ .service.name = \"jiffy-backend\" && status = error }",
-          "queryType": "traceqlSearch",
+          "query": "{ resource.service.name = \"jiffy-backend\" && status = error } with (most_recent=true)",
+          "queryType": "traceql",
           "refId": "A",
           "tableType": "traces"
         }
@@ -1221,9 +1223,10 @@
       "targets": [
         {
           "datasource": { "type": "tempo", "uid": "${ds_tempo}" },
+          "filters": [],
           "limit": 30,
-          "query": "{ .service.name = \"jiffy-backend\" }",
-          "queryType": "traceqlSearch",
+          "query": "{ resource.service.name = \"jiffy-backend\" } with (most_recent=true)",
+          "queryType": "traceql",
           "refId": "A",
           "tableType": "traces"
         }
@@ -1313,5 +1316,5 @@
   "timezone": "browser",
   "title": "Backend Monitoring",
   "uid": "backend-monitoring",
-  "version": 7
+  "version": 8
 }
