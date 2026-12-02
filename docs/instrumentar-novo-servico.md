@@ -54,14 +54,14 @@ Label Docker só vale depois de **recriar** o container (`compose up -d --force-
 - `getNodeAutoInstrumentations` com `fs` desligado.
 - Se houver Socket.IO, `ignoreIncomingRequestHook` no HTTP para o path (`/ws`). Handshake websocket infla latência HTTP.
 - Preload **antes** da app: ESM `node --import ./dist/instrumentation.js ./dist/index.js`; CJS `node --require ./dist/instrumentation.js dist/server.js`. Bundlar a instrumentação junto da app quebra o monkey-patch. tsup: entry separado, `bundle: false`.
-- Produção: o `CMD`/script `start` precisa desse preload. `dev` local também, se for apontar para a stack.
+- Produção: o `CMD`/script `start` precisa desse preload. `dev` local também, se for apontar para a stack. Com `tsx` e arquivo `.ts`, use `--import` (não `--require`: o Node tenta parsear TypeScript e quebra no `?`).
 
 ## 3. Logs da aplicação
 
 - Pino **JSON em produção**. Pretty só com `NODE_ENV=development`. Loki não extrai `event`/`empresa` de log bonito.
 - Access log estruturado, um por request HTTP, `eventName: "http_access"`, campos: `empresa`, `method`, `route` (template, não URL crua), `statusCode`, `durationMs`, `traceId`. Express: middleware `on finish`; Fastify: hook `onResponse`. Skip `/health` e `/ws` (e `/docs` se existir).
 - Não ligar request-log interno do framework em paralelo (Fastify: `disableRequestLogging`).
-- Campo JSON `service` no access log é reforço opcional. A **label Loki `service`** vem do Docker, em todas as linhas — inclusive warn/error que não passam pelo access log.
+- Não emita `service` no JSON do access log. A **label Loki `service`** vem só do Docker (`logging.service`), em todas as linhas — inclusive warn/error.
 
 ## 4. Grafana e alertas (este repositório)
 
@@ -77,7 +77,7 @@ Por app, clone o par já existente:
 - Tráfego por empresa: `.../backend-traffic-by-tenant.json` com `{event="http_access", service="jiffy-..."}`.
 - Alertas HTTP em `grafana/provisioning/alerting/application-alerts.yml`, seletor `job="{namespace}/{name}"`.
 
-Overview (`system-overview.json`) já faz `sum by (job)` nos cards HTTP — o job novo aparece sozinho, não some no total do backend.
+Overview (`system-overview.json`): clone os três stats HTTP (req/s, 5xx, p95) com `job="{namespace}/{name}"`. Não some no mesmo painel do backend.
 
 ## 5. Ordem para validar
 
