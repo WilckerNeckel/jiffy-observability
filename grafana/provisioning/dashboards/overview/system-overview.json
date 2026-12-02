@@ -579,7 +579,8 @@
       },
       "targets": [
         {
-          "expr": "sum(rate(http_server_duration_milliseconds_count[2m]))",
+          "expr": "sum by (job) (rate(http_server_duration_milliseconds_count[2m]))",
+          "legendFormat": "{{job}}",
           "instant": true,
           "refId": "A"
         }
@@ -599,8 +600,7 @@
               }
             ]
           },
-          "unit": "ops",
-          "displayName": "Requests per second"
+          "unit": "ops"
         },
         "overrides": []
       },
@@ -636,7 +636,8 @@
       },
       "targets": [
         {
-          "expr": "((sum(rate(http_server_duration_milliseconds_count{http_status_code=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_server_duration_milliseconds_count[5m])), 1e-6)) * 100",
+          "expr": "((sum by (job) (rate(http_server_duration_milliseconds_count{http_status_code=~\"5..\"}[5m])) or sum by (job) (rate(http_server_duration_milliseconds_count[5m])) * 0) / clamp_min(sum by (job) (rate(http_server_duration_milliseconds_count[5m])), 1e-6)) * 100",
+          "legendFormat": "{{job}}",
           "instant": true,
           "refId": "A"
         }
@@ -656,8 +657,7 @@
               }
             ]
           },
-          "unit": "percent",
-          "displayName": "Error rate (%)"
+          "unit": "percent"
         },
         "overrides": []
       },
@@ -693,7 +693,8 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_duration_milliseconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, job) (rate(http_server_duration_milliseconds_bucket[5m])))",
+          "legendFormat": "{{job}}",
           "instant": true,
           "refId": "A"
         }
@@ -713,8 +714,7 @@
               }
             ]
           },
-          "unit": "ms",
-          "displayName": "Latency p95 (ms)"
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -991,5 +991,5 @@
   "title": "System Overview",
   "description": "Visão geral da infra/sistema. Responde a pergunta: 'Está tudo funcionando agora?'",
   "uid": "system-overview",
-  "version": 1
+  "version": 2
 }

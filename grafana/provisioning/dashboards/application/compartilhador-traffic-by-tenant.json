@@ -1,0 +1,648 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "datasource", "uid": "grafana" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Tráfego HTTP por empresa a partir do access log do compartilhador (event=http_access, service=jiffy-compartilhador). Use na mesma janela de um pico no Compartilhador Monitoring.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Compartilhador Monitoring",
+      "tooltip": "Saúde HTTP (Prometheus)",
+      "type": "link",
+      "url": "/d/compartilhador-monitoring"
+    }
+  ],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "panels": [],
+      "title": "Overview",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "${ds_loki}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": 0 }] },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
+      "id": 101,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "${ds_loki}" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({event=\"http_access\", service=\"jiffy-compartilhador\", empresa=~\"$empresa\"} | json | route=~\"$route\" [$__range]))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Requests (período)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "${ds_loki}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": 0 },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 10 }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 },
+      "id": 102,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "${ds_loki}" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({event=\"http_access\", service=\"jiffy-compartilhador\", empresa=~\"$empresa\"} | json | route=~\"$route\" | statusCode >= 500 [$__range]))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "5xx (período)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "${ds_loki}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": 0 },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 50 }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
+      "id": 103,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "${ds_loki}" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({event=\"http_access\", service=\"jiffy-compartilhador\", empresa=\"unknown\"} | json | route=~\"$route\" [$__range]))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Sem empresa (unknown)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "${ds_loki}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": 0 },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 10 }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
+      "id": 104,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "${ds_loki}" },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({event=\"http_access\", service=\"jiffy-compartilhador\", empresa=~\"$empresa\"} | json | route=~\"$route\" | durationMs > 2000 [$__range]))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Lentas > 2s (período)",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 },
+      "id": 200,
+      "panels": [],
+      "title": "Por empresa",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "${ds_loki}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 40,
+            "gradientMode": "none",
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "normal" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 9, "w": 16, "x": 0, "y": 6 },
+      "id": 201,
+      "options": {
+        "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "right", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "${ds_loki}" },
+          "editorMode": "code",
+          "expr": "sum by (empresa) (rate({event=\"http_access\", service=\"jiffy-compartilhador\", empresa=~\"$empresa\"} | json | route=~\"$route\" [$__auto]))",
+          "legendFormat": "{{empresa}}",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Requests / s por empresa",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "${ds_loki}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "custom": { "align": "auto", "cellOptions": { "type": "auto" }, "inspect": false },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": 0 }] }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Requests" },
+            "properties": [{ "id": "unit", "value": "short" }, { "id": "decimals", "value": 0 }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "5xx" },
+            "properties": [
+              { "id": "unit", "value": "short" },
+              { "id": "decimals", "value": 0 },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    { "color": "green", "value": 0 },
+                    { "color": "yellow", "value": 1 },
+                    { "color": "red", "value": 10 }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 6 },
+      "id": 202,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [{ "desc": true, "displayName": "Requests" }]
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "${ds_loki}" },
+          "editorMode": "code",
+          "expr": "topk(20, sum by (empresa) (count_over_time({event=\"http_access\", service=\"jiffy-compartilhador\", empresa=~\"$empresa\"} | json | route=~\"$route\" [$__range])))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "__auto",
+          "queryType": "instant",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "loki", "uid": "${ds_loki}" },
+          "editorMode": "code",
+          "expr": "topk(20, sum by (empresa) (count_over_time({event=\"http_access\", service=\"jiffy-compartilhador\", empresa=~\"$empresa\"} | json | route=~\"$route\" | statusCode >= 500 [$__range])))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "__auto",
+          "queryType": "instant",
+          "refId": "B"
+        }
+      ],
+      "title": "Top empresas — requests e 5xx",
+      "transformations": [
+        { "id": "seriesToColumns", "options": { "byField": "empresa" } },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": { "Time": true, "Time 1": true, "Time 2": true },
+            "indexByName": { "empresa": 0, "Value #A": 1, "Value #B": 2 },
+            "renameByName": { "Value #A": "Requests", "Value #B": "5xx", "empresa": "Empresa" }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 15 },
+      "id": 300,
+      "panels": [],
+      "title": "Erros HTTP por empresa",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "${ds_loki}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "id": 301,
+      "options": {
+        "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "${ds_loki}" },
+          "editorMode": "code",
+          "expr": "sum by (empresa) (rate({event=\"http_access\", service=\"jiffy-compartilhador\", empresa=~\"$empresa\"} | json | route=~\"$route\" | statusCode >= 500 [$__auto]))",
+          "legendFormat": "{{empresa}}",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "5xx / s por empresa",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "${ds_loki}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "id": 302,
+      "options": {
+        "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "${ds_loki}" },
+          "editorMode": "code",
+          "expr": "sum by (empresa) (rate({event=\"http_access\", service=\"jiffy-compartilhador\", empresa=~\"$empresa\"} | json | route=~\"$route\" | statusCode >= 400 | statusCode < 500 [$__auto]))",
+          "legendFormat": "{{empresa}}",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "4xx / s por empresa",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 24 },
+      "id": 400,
+      "panels": [],
+      "title": "Rotas",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "${ds_loki}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 25 },
+      "id": 401,
+      "options": {
+        "legend": { "calcs": ["mean", "max"], "displayMode": "table", "placement": "right", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "${ds_loki}" },
+          "editorMode": "code",
+          "expr": "topk(10, sum by (route) (rate({event=\"http_access\", service=\"jiffy-compartilhador\", empresa=~\"$empresa\"} | json | route=~\"$route\" [$__auto])))",
+          "legendFormat": "{{route}}",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Top 10 rotas — requests / s",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 34 },
+      "id": 500,
+      "panels": [],
+      "title": "Sem empresa (unknown)",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "${ds_loki}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "custom": { "align": "auto", "cellOptions": { "type": "auto" }, "inspect": false },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": 0 }] },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "route" },
+            "properties": [{ "id": "custom.width", "value": 480 }]
+          }
+        ]
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 35 },
+      "id": 501,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [{ "desc": true, "displayName": "Requests" }]
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "${ds_loki}" },
+          "editorMode": "code",
+          "expr": "topk(20, sum by (route) (count_over_time({event=\"http_access\", service=\"jiffy-compartilhador\", empresa=\"unknown\"} | json | route=~\"$route\" [$__range])))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "__auto",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Top rotas sem empresaId",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": { "Time": true },
+            "renameByName": { "Value": "Requests", "route": "Rota" }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 43 },
+      "id": 600,
+      "panels": [],
+      "title": "Investigação",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "${ds_loki}" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 44 },
+      "id": 601,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": true,
+        "showCommonLabels": false,
+        "showLabels": true,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "${ds_loki}" },
+          "editorMode": "code",
+          "expr": "{event=\"http_access\", service=\"jiffy-compartilhador\", empresa=~\"$empresa\"} | json | route=~\"$route\" | durationMs > 2000",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Requests lentas (> 2s) — expanda a linha e use Links / TraceID",
+      "type": "logs"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "${ds_loki}" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 54 },
+      "id": 602,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": true,
+        "showCommonLabels": false,
+        "showLabels": true,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "pluginVersion": "12.3.1",
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "${ds_loki}" },
+          "editorMode": "code",
+          "expr": "{event=\"http_access\", service=\"jiffy-compartilhador\", empresa=~\"$empresa\"} | json | route=~\"$route\"",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Access log (filtrado)",
+      "type": "logs"
+    }
+  ],
+  "preload": false,
+  "refresh": "30s",
+  "schemaVersion": 42,
+  "tags": ["Application", "Compartilhador"],
+  "templating": {
+    "list": [
+      {
+        "current": { "text": "Loki", "value": "loki" },
+        "includeAll": false,
+        "label": "Loki",
+        "name": "ds_loki",
+        "options": [],
+        "query": "loki",
+        "refresh": 1,
+        "regex": "",
+        "type": "datasource"
+      },
+      {
+        "allValue": ".*",
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "loki", "uid": "${ds_loki}" },
+        "definition": "label_values({event=\"http_access\", service=\"jiffy-compartilhador\"}, empresa)",
+        "includeAll": true,
+        "label": "Empresa",
+        "multi": true,
+        "name": "empresa",
+        "options": [],
+        "query": "label_values({event=\"http_access\", service=\"jiffy-compartilhador\"}, empresa)",
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": { "text": ".+", "value": ".+" },
+        "label": "Rota (regex)",
+        "name": "route",
+        "options": [{ "selected": true, "text": ".+", "value": ".+" }],
+        "query": ".+",
+        "type": "textbox"
+      }
+    ]
+  },
+  "time": { "from": "now-1h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Tráfego por empresa (compartilhador)",
+  "uid": "compartilhador-traffic-by-tenant",
+  "version": 1
+}

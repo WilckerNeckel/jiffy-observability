@@ -12,7 +12,7 @@
       }
     ]
   },
-  "description": "Tráfego HTTP por empresa a partir do access log (event=http_access). Use na mesma janela de um pico no Backend Monitoring.",
+  "description": "Tráfego HTTP por empresa a partir do access log do backend (event=http_access, service=jiffy-backend). Use na mesma janela de um pico no Backend Monitoring.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -65,7 +65,7 @@
         {
           "datasource": { "type": "loki", "uid": "${ds_loki}" },
           "editorMode": "code",
-          "expr": "sum(count_over_time({event=\"http_access\", empresa=~\"$empresa\"} | json | route=~\"$route\" [$__range]))",
+          "expr": "sum(count_over_time({event=\"http_access\", service=\"jiffy-backend\", empresa=~\"$empresa\"} | json | route=~\"$route\" [$__range]))",
           "queryType": "instant",
           "refId": "A"
         }
@@ -106,7 +106,7 @@
         {
           "datasource": { "type": "loki", "uid": "${ds_loki}" },
           "editorMode": "code",
-          "expr": "sum(count_over_time({event=\"http_access\", empresa=~\"$empresa\"} | json | route=~\"$route\" | statusCode >= 500 [$__range]))",
+          "expr": "sum(count_over_time({event=\"http_access\", service=\"jiffy-backend\", empresa=~\"$empresa\"} | json | route=~\"$route\" | statusCode >= 500 [$__range]))",
           "queryType": "instant",
           "refId": "A"
         }
@@ -147,7 +147,7 @@
         {
           "datasource": { "type": "loki", "uid": "${ds_loki}" },
           "editorMode": "code",
-          "expr": "sum(count_over_time({event=\"http_access\", empresa=\"unknown\"} | json | route=~\"$route\" [$__range]))",
+          "expr": "sum(count_over_time({event=\"http_access\", service=\"jiffy-backend\", empresa=\"unknown\"} | json | route=~\"$route\" [$__range]))",
           "queryType": "instant",
           "refId": "A"
         }
@@ -188,7 +188,7 @@
         {
           "datasource": { "type": "loki", "uid": "${ds_loki}" },
           "editorMode": "code",
-          "expr": "sum(count_over_time({event=\"http_access\", empresa=~\"$empresa\"} | json | route=~\"$route\" | durationMs > 2000 [$__range]))",
+          "expr": "sum(count_over_time({event=\"http_access\", service=\"jiffy-backend\", empresa=~\"$empresa\"} | json | route=~\"$route\" | durationMs > 2000 [$__range]))",
           "queryType": "instant",
           "refId": "A"
         }
@@ -240,7 +240,7 @@
         {
           "datasource": { "type": "loki", "uid": "${ds_loki}" },
           "editorMode": "code",
-          "expr": "sum by (empresa) (rate({event=\"http_access\", empresa=~\"$empresa\"} | json | route=~\"$route\" [$__auto]))",
+          "expr": "sum by (empresa) (rate({event=\"http_access\", service=\"jiffy-backend\", empresa=~\"$empresa\"} | json | route=~\"$route\" [$__auto]))",
           "legendFormat": "{{empresa}}",
           "queryType": "range",
           "refId": "A"
@@ -294,7 +294,7 @@
         {
           "datasource": { "type": "loki", "uid": "${ds_loki}" },
           "editorMode": "code",
-          "expr": "topk(20, sum by (empresa) (count_over_time({event=\"http_access\", empresa=~\"$empresa\"} | json | route=~\"$route\" [$__range])))",
+          "expr": "topk(20, sum by (empresa) (count_over_time({event=\"http_access\", service=\"jiffy-backend\", empresa=~\"$empresa\"} | json | route=~\"$route\" [$__range])))",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -304,7 +304,7 @@
         {
           "datasource": { "type": "loki", "uid": "${ds_loki}" },
           "editorMode": "code",
-          "expr": "topk(20, sum by (empresa) (count_over_time({event=\"http_access\", empresa=~\"$empresa\"} | json | route=~\"$route\" | statusCode >= 500 [$__range])))",
+          "expr": "topk(20, sum by (empresa) (count_over_time({event=\"http_access\", service=\"jiffy-backend\", empresa=~\"$empresa\"} | json | route=~\"$route\" | statusCode >= 500 [$__range])))",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -370,7 +370,7 @@
         {
           "datasource": { "type": "loki", "uid": "${ds_loki}" },
           "editorMode": "code",
-          "expr": "sum by (empresa) (rate({event=\"http_access\", empresa=~\"$empresa\"} | json | route=~\"$route\" | statusCode >= 500 [$__auto]))",
+          "expr": "sum by (empresa) (rate({event=\"http_access\", service=\"jiffy-backend\", empresa=~\"$empresa\"} | json | route=~\"$route\" | statusCode >= 500 [$__auto]))",
           "legendFormat": "{{empresa}}",
           "queryType": "range",
           "refId": "A"
@@ -415,7 +415,7 @@
         {
           "datasource": { "type": "loki", "uid": "${ds_loki}" },
           "editorMode": "code",
-          "expr": "sum by (empresa) (rate({event=\"http_access\", empresa=~\"$empresa\"} | json | route=~\"$route\" | statusCode >= 400 | statusCode < 500 [$__auto]))",
+          "expr": "sum by (empresa) (rate({event=\"http_access\", service=\"jiffy-backend\", empresa=~\"$empresa\"} | json | route=~\"$route\" | statusCode >= 400 | statusCode < 500 [$__auto]))",
           "legendFormat": "{{empresa}}",
           "queryType": "range",
           "refId": "A"
@@ -468,7 +468,7 @@
         {
           "datasource": { "type": "loki", "uid": "${ds_loki}" },
           "editorMode": "code",
-          "expr": "topk(10, sum by (route) (rate({event=\"http_access\", empresa=~\"$empresa\"} | json | route=~\"$route\" [$__auto])))",
+          "expr": "topk(10, sum by (route) (rate({event=\"http_access\", service=\"jiffy-backend\", empresa=~\"$empresa\"} | json | route=~\"$route\" [$__auto])))",
           "legendFormat": "{{route}}",
           "queryType": "range",
           "refId": "A"
@@ -513,7 +513,7 @@
         {
           "datasource": { "type": "loki", "uid": "${ds_loki}" },
           "editorMode": "code",
-          "expr": "topk(20, sum by (route) (count_over_time({event=\"http_access\", empresa=\"unknown\"} | json | route=~\"$route\" [$__range])))",
+          "expr": "topk(20, sum by (route) (count_over_time({event=\"http_access\", service=\"jiffy-backend\", empresa=\"unknown\"} | json | route=~\"$route\" [$__range])))",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -560,7 +560,7 @@
         {
           "datasource": { "type": "loki", "uid": "${ds_loki}" },
           "editorMode": "code",
-          "expr": "{event=\"http_access\", empresa=~\"$empresa\"} | json | route=~\"$route\" | durationMs > 2000",
+          "expr": "{event=\"http_access\", service=\"jiffy-backend\", empresa=~\"$empresa\"} | json | route=~\"$route\" | durationMs > 2000",
           "queryType": "range",
           "refId": "A"
         }
@@ -587,7 +587,7 @@
         {
           "datasource": { "type": "loki", "uid": "${ds_loki}" },
           "editorMode": "code",
-          "expr": "{event=\"http_access\", empresa=~\"$empresa\"} | json | route=~\"$route\"",
+          "expr": "{event=\"http_access\", service=\"jiffy-backend\", empresa=~\"$empresa\"} | json | route=~\"$route\"",
           "queryType": "range",
           "refId": "A"
         }
@@ -617,13 +617,13 @@
         "allValue": ".*",
         "current": { "selected": true, "text": "All", "value": "$__all" },
         "datasource": { "type": "loki", "uid": "${ds_loki}" },
-        "definition": "label_values({event=\"http_access\"}, empresa)",
+        "definition": "label_values({event=\"http_access\", service=\"jiffy-backend\"}, empresa)",
         "includeAll": true,
         "label": "Empresa",
         "multi": true,
         "name": "empresa",
         "options": [],
-        "query": "label_values({event=\"http_access\"}, empresa)",
+        "query": "label_values({event=\"http_access\", service=\"jiffy-backend\"}, empresa)",
         "refresh": 2,
         "regex": "",
         "sort": 1,
@@ -644,5 +644,5 @@
   "timezone": "browser",
   "title": "Tráfego por empresa",
   "uid": "backend-traffic-by-tenant",
-  "version": 4
+  "version": 5
 }

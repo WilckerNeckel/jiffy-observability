@@ -1134,7 +1134,7 @@
         {
           "datasource": { "type": "loki", "uid": "${ds_loki}" },
           "editorMode": "code",
-          "expr": "sum(count_over_time({container_name=~\".*backend.*\"} != \"http access\" |~ \"(?i)(\\\"level\\\":([4-6][0-9])|\\\"level\\\":\\\"(warn|error|fatal)\\\")\" [$__range]))",
+          "expr": "sum(count_over_time({service=\"jiffy-backend\"} != \"http access\" |~ \"(?i)(\\\"level\\\":([4-6][0-9])|\\\"level\\\":\\\"(warn|error|fatal)\\\")\" [$__range]))",
           "queryType": "instant",
           "refId": "A"
         }
@@ -1161,7 +1161,7 @@
         {
           "datasource": { "type": "loki", "uid": "${ds_loki}" },
           "editorMode": "code",
-          "expr": "{container_name=~\".*backend.*\"} != \"http access\" |~ \"(?i)(\\\"level\\\":([4-6][0-9])|error|warn|fatal|exception)\"",
+          "expr": "{service=\"jiffy-backend\"} != \"http access\" |~ \"(?i)(\\\"level\\\":([4-6][0-9])|error|warn|fatal|exception)\"",
           "queryType": "range",
           "refId": "A"
         }
@@ -1316,5 +1316,5 @@
   "timezone": "browser",
   "title": "Backend Monitoring",
   "uid": "backend-monitoring",
-  "version": 8
+  "version": 9
 }

@@ -23,11 +23,18 @@ discovery.relabel "filter_docker_labels" {
     action        = "keep"
   }
 
-  // container_name (label base)
+  // container_name (metadado do container; não usar como identidade do produto)
   rule {
     source_labels = ["__meta_docker_container_name"]
     regex         = "/(.*)"
     target_label  = "container_name"
+  }
+
+  // Identidade oficial do app no Loki. Valor = OTEL_SERVICE_NAME.
+  // Compose: labels: ["logging.service=jiffy-backend"]
+  rule {
+    source_labels = ["__meta_docker_container_label_logging_service"]
+    target_label  = "service"
   }
 
   // instance (label base)
@@ -48,12 +55,12 @@ discovery.relabel "filter_docker_labels" {
 }
 
 loki.process "create_backend_labels" {
-  // Containers já filtrados por logging.enable=true. Sem match de nome:
-  // se a linha JSON tiver empresa/eventName, vira label; senão o log segue igual.
+  // service já veio do Docker (logging.service). JSON só promove campos por linha:
+  // empresa/eventName no access log; demais linhas seguem sem essas labels.
   stage.json {
     expressions = {
       empresa = "empresa",
-      event  = "eventName",
+      event   = "eventName",
     }
     drop_malformed = false
   }
@@ -61,7 +68,7 @@ loki.process "create_backend_labels" {
   stage.labels {
     values = {
       empresa = "empresa",
-      event  = "event",
+      event   = "event",
     }
   }
 
