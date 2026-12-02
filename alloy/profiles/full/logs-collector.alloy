@@ -48,23 +48,20 @@ discovery.relabel "filter_docker_labels" {
 }
 
 loki.process "create_backend_labels" {
-  stage.match {
-    selector = "{container_name=~\".*jiffy-backend.*\"}"
-
-    // Extrai campos do JSON do log
-    stage.json {
-      expressions = {
-        empresa = "empresa",
-        event  = "eventName",
-      }
+  // Containers já filtrados por logging.enable=true. Sem match de nome:
+  // se a linha JSON tiver empresa/eventName, vira label; senão o log segue igual.
+  stage.json {
+    expressions = {
+      empresa = "empresa",
+      event  = "eventName",
     }
+    drop_malformed = false
+  }
 
-    // Promove campos selecionados para labels
-    stage.labels {
-      values = {
-        empresa = "empresa",
-        event  = "event",
-      }
+  stage.labels {
+    values = {
+      empresa = "empresa",
+      event  = "event",
     }
   }
 

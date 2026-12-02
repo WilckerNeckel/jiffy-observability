@@ -15,11 +15,24 @@
       }
     ]
   },
-  "description": "Monitoramento HTTP do backend jiffy-backend — métricas, logs (Loki) e traces (Tempo) para investigação.",
+  "description": "Saúde HTTP do backend jiffy-backend — métricas Prometheus, erros no Loki e traces. Tráfego por empresa fica no dashboard dedicado.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
-  "links": [],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Tráfego por empresa",
+      "tooltip": "Access log por tenant",
+      "type": "link",
+      "url": "/d/backend-traffic-by-tenant"
+    }
+  ],
   "panels": [
     {
       "collapsed": false,
@@ -1085,7 +1098,7 @@
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 100 },
       "id": 600,
       "panels": [],
-      "title": "Logs (Loki)",
+      "title": "Erros (Loki)",
       "type": "row"
     },
     {
@@ -1105,7 +1118,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 101 },
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 101 },
       "id": 601,
       "options": {
         "colorMode": "value",
@@ -1121,126 +1134,17 @@
         {
           "datasource": { "type": "loki", "uid": "${ds_loki}" },
           "editorMode": "code",
-          "expr": "sum(count_over_time({container_name=~\".*jiffy-backend.*\"} |~ \"(?i)(\\\"level\\\":(5[0-9]|6[0-9])|\\\"level\\\":\\\"(error|fatal|warn)\\\")\" [$__range]))",
+          "expr": "sum(count_over_time({container_name=~\".*backend.*\"} != \"http access\" |~ \"(?i)(\\\"level\\\":([4-6][0-9])|\\\"level\\\":\\\"(warn|error|fatal)\\\")\" [$__range]))",
           "queryType": "instant",
           "refId": "A"
         }
       ],
-      "title": "Logs de erro (período)",
+      "title": "Warn / error (período)",
       "type": "stat"
     },
     {
       "datasource": { "type": "loki", "uid": "${ds_loki}" },
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "thresholds" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [{ "color": "blue", "value": 0 }]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 101 },
-      "id": 602,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
-        "textMode": "value",
-        "wideLayout": true
-      },
-      "pluginVersion": "12.3.1",
-      "targets": [
-        {
-          "datasource": { "type": "loki", "uid": "${ds_loki}" },
-          "editorMode": "code",
-          "expr": "sum(count_over_time({container_name=~\".*jiffy-backend.*\"}[$__range]))",
-          "queryType": "instant",
-          "refId": "A"
-        }
-      ],
-      "title": "Total de logs (período)",
-      "type": "stat"
-    },
-    {
-      "datasource": { "type": "loki", "uid": "${ds_loki}" },
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "palette-classic" },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisPlacement": "auto",
-            "drawStyle": "bars",
-            "fillOpacity": 80,
-            "gradientMode": "none",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "showPoints": "never",
-            "stacking": { "group": "A", "mode": "normal" },
-            "thresholdsStyle": { "mode": "off" }
-          },
-          "unit": "short"
-        },
-        "overrides": [
-          {
-            "matcher": { "id": "byName", "options": "error+" },
-            "properties": [{ "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }]
-          },
-          {
-            "matcher": { "id": "byName", "options": "warn" },
-            "properties": [{ "id": "color", "value": { "fixedColor": "yellow", "mode": "fixed" } }]
-          },
-          {
-            "matcher": { "id": "byName", "options": "info" },
-            "properties": [{ "id": "color", "value": { "fixedColor": "green", "mode": "fixed" } }]
-          }
-        ]
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 101 },
-      "id": 603,
-      "options": {
-        "legend": { "calcs": ["sum"], "displayMode": "list", "placement": "bottom", "showLegend": true },
-        "tooltip": { "mode": "multi", "sort": "desc" }
-      },
-      "pluginVersion": "12.3.1",
-      "targets": [
-        {
-          "datasource": { "type": "loki", "uid": "${ds_loki}" },
-          "editorMode": "code",
-          "expr": "sum(count_over_time({container_name=~\".*jiffy-backend.*\"} |~ \"\\\"level\\\":30\" [$__auto]))",
-          "legendFormat": "info",
-          "queryType": "range",
-          "refId": "A"
-        },
-        {
-          "datasource": { "type": "loki", "uid": "${ds_loki}" },
-          "editorMode": "code",
-          "expr": "sum(count_over_time({container_name=~\".*jiffy-backend.*\"} |~ \"\\\"level\\\":40\" [$__auto]))",
-          "legendFormat": "warn",
-          "queryType": "range",
-          "refId": "B"
-        },
-        {
-          "datasource": { "type": "loki", "uid": "${ds_loki}" },
-          "editorMode": "code",
-          "expr": "sum(count_over_time({container_name=~\".*jiffy-backend.*\"} |~ \"(?i)(\\\"level\\\":(5[0-9]|6[0-9])|\\\"level\\\":\\\"(error|fatal)\\\")\" [$__auto]))",
-          "legendFormat": "error+",
-          "queryType": "range",
-          "refId": "C"
-        }
-      ],
-      "title": "Volume de logs por nível",
-      "type": "timeseries"
-    },
-    {
-      "datasource": { "type": "loki", "uid": "${ds_loki}" },
-      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 109 },
+      "gridPos": { "h": 8, "w": 18, "x": 6, "y": 101 },
       "id": 604,
       "options": {
         "dedupStrategy": "none",
@@ -1257,7 +1161,7 @@
         {
           "datasource": { "type": "loki", "uid": "${ds_loki}" },
           "editorMode": "code",
-          "expr": "{container_name=~\".*jiffy-backend.*\"} |~ \"(?i)(error|warn|fatal|exception)\"",
+          "expr": "{container_name=~\".*backend.*\"} != \"http access\" |~ \"(?i)(\\\"level\\\":([4-6][0-9])|error|warn|fatal|exception)\"",
           "queryType": "range",
           "refId": "A"
         }
@@ -1266,35 +1170,8 @@
       "type": "logs"
     },
     {
-      "datasource": { "type": "loki", "uid": "${ds_loki}" },
-      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 119 },
-      "id": 605,
-      "options": {
-        "dedupStrategy": "none",
-        "enableLogDetails": true,
-        "prettifyLogMessage": true,
-        "showCommonLabels": false,
-        "showLabels": true,
-        "showTime": true,
-        "sortOrder": "Descending",
-        "wrapLogMessage": true
-      },
-      "pluginVersion": "12.3.1",
-      "targets": [
-        {
-          "datasource": { "type": "loki", "uid": "${ds_loki}" },
-          "editorMode": "code",
-          "expr": "{container_name=~\".*jiffy-backend.*\"} | json | event != \"\"",
-          "queryType": "range",
-          "refId": "A"
-        }
-      ],
-      "title": "Logs com evento de negócio (event label)",
-      "type": "logs"
-    },
-    {
       "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 127 },
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 109 },
       "id": 700,
       "panels": [],
       "title": "Traces (Tempo)",
@@ -1302,7 +1179,7 @@
     },
     {
       "datasource": { "type": "tempo", "uid": "${ds_tempo}" },
-      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 128 },
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 110 },
       "id": 701,
       "pluginVersion": "12.3.1",
       "targets": [
@@ -1320,7 +1197,7 @@
     },
     {
       "datasource": { "type": "tempo", "uid": "${ds_tempo}" },
-      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 128 },
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 110 },
       "id": 702,
       "pluginVersion": "12.3.1",
       "targets": [
@@ -1338,7 +1215,7 @@
     },
     {
       "datasource": { "type": "tempo", "uid": "${ds_tempo}" },
-      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 138 },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 120 },
       "id": 703,
       "pluginVersion": "12.3.1",
       "targets": [
@@ -1436,5 +1313,5 @@
   "timezone": "browser",
   "title": "Backend Monitoring",
   "uid": "backend-monitoring",
-  "version": 5
+  "version": 7
 }
